@@ -2,6 +2,7 @@ import mmap
 import os
 import struct
 import time
+from typing import Optional, Tuple
 import numpy as np
 
 from psk_algorithms import (
@@ -119,6 +120,49 @@ def read_psk_mmap(filename: str, expected_model_id: str = "Qwen2.5-0.5B-Instruct
     return restored_weights, response_text
 
 
+class PSKEngine:
+    """Developer-friendly wrapper around .PSK v2.0 read/write operations."""
+
+    def __init__(
+        self,
+        model_id: str = "Qwen2.5-0.5B-Instruct",
+        group_size: int = 32,
+        outlier_ratio: float = 0.01,
+    ):
+        self.model_id = model_id
+        self.group_size = group_size
+        self.outlier_ratio = outlier_ratio
+
+    def save(
+        self,
+        filename: str,
+        weights: np.ndarray,
+        response_text: str = "",
+        group_size: Optional[int] = None,
+        outlier_ratio: Optional[float] = None,
+    ) -> int:
+        """Compress and save a KV-cache tensor to a .psk file."""
+        return write_psk_file(
+            filename=filename,
+            weights=weights,
+            model_id=self.model_id,
+            group_size=self.group_size if group_size is None else group_size,
+            outlier_ratio=self.outlier_ratio if outlier_ratio is None else outlier_ratio,
+            response_text=response_text,
+        )
+
+    def load(
+        self,
+        filename: str,
+        expected_model_id: Optional[str] = None,
+    ) -> Tuple[np.ndarray, str]:
+        """Zero-copy mmap load a .psk file with fingerprint & CRC32 validation."""
+        return read_psk_mmap(
+            filename=filename,
+            expected_model_id=expected_model_id or self.model_id,
+        )
+
+
 if __name__ == "__main__":
     np.random.seed(42)
     weights = np.random.normal(0.0, 0.3, size=16384).astype(np.float32)
@@ -128,19 +172,18 @@ if __name__ == "__main__":
     model_name = "Qwen2.5-0.5B-Instruct"
     psk_file = os.path.join("cache", "cache_v2.psk")
 
+    engine = PSKEngine(model_id=model_name, group_size=32, outlier_ratio=0.01)
+
     t0 = time.perf_counter()
-    psk_size = write_psk_file(
+    psk_size = engine.save(
         psk_file,
         weights,
-        model_id=model_name,
-        group_size=32,
-        outlier_ratio=0.01,
         response_text="System rules cached in .psk v2 format.",
     )
     write_ms = (time.perf_counter() - t0) * 1000.0
 
     t1 = time.perf_counter()
-    restored, text_out = read_psk_mmap(psk_file, expected_model_id=model_name)
+    restored, text_out = engine.load(psk_file)
     read_ms = (time.perf_counter() - t1) * 1000.0
 
     metrics = evaluate_reconstruction(weights, restored)
