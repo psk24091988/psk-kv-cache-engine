@@ -7,6 +7,14 @@ Local prototype for 2-bit asymmetric group quantization with MSE-optimal clippin
 
 pip install git+https://github.com/psk24091988/psk-kv-cache-engine.git
 
+###### Basic Usage
+
+from psk_engine import PSKEngine
+
+engine = PSKEngine(model_id="Qwen2.5-0.5B-Instruct")
+engine.save("cache.psk", kv_tensor, response_text="Cached context")
+restored, text = engine.load("cache.psk")
+
 ## Quick Start
 pip3 install -r requirements.txt
 python3 psk_engine.py
