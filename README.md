@@ -2,6 +2,11 @@
 
 Local prototype for 2-bit asymmetric group quantization with MSE-optimal clipping grid search, sparse outlier preservation, SHA-256 model fingerprinting, CRC32 integrity verification, and zero-copy mmap reading.
 
+
+### Installation
+
+pip install git+https://github.com/psk24091988/psk-kv-cache-engine.git
+
 ## Quick Start
 pip3 install -r requirements.txt
 python3 psk_engine.py
