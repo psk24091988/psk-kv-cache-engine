@@ -1,0 +1,8 @@
+# .PSK v2.0 — Zero-Copy 2-Bit KV/Weight Cache Engine
+
+Local prototype for 2-bit asymmetric group quantization with MSE-optimal clipping grid search, sparse outlier preservation, SHA-256 model fingerprinting, CRC32 integrity verification, and zero-copy mmap reading.
+
+## Quick Start
+pip3 install -r requirements.txt
+python3 psk_engine.py
+python3 tests/test_psk.py
