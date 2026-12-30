@@ -7,6 +7,12 @@ Local prototype for 2-bit asymmetric group quantization with MSE-optimal clippin
 
 pip install git+https://github.com/psk24091988/psk-kv-cache-engine.git
 
+# Latest version
+pip install git+https://github.com/psk24091988/psk-kv-cache-engine.git
+
+# Pinned release (v2.0.0)
+pip install git+https://github.com/psk24091988/psk-kv-cache-engine.git@v2.0.0
+
 ###### Basic Usage
 
 from psk_engine import PSKEngine
